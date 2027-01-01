@@ -554,6 +554,30 @@ a,button{transition:background-color .25s,color .25s,border-color .25s,transform
 /* ---- one line of space around "You are invited" ---- */
 .stage{gap:48px}
 @media (max-height:700px){.stage{gap:28px}}
+/* ---- outfit cards stacked, zooming in turn ---- */
+.dcs{display:flex;flex-direction:column;align-items:center;gap:16px;width:100%;max-width:470px;margin:0 auto;padding:22px 22px 0;overflow:visible;cursor:default}
+.dcs::before,.dcs::after{display:none}
+.dc{flex:none;width:100%;max-width:300px;border-radius:22px;position:relative}
+.dc .bars{height:80px}.dc .tx{padding:12px 16px 16px}.dc h4{font-size:1.6rem}
+.dc .sh{font-size:.72rem;letter-spacing:.18em;margin:6px 0}.dc p{font-size:.95rem;line-height:1.5}
+.dress.slide{justify-content:center;padding:24px 0}
+.dress .dcs{flex:none;height:auto;min-height:0}
+@media (max-height:700px){.dcs{padding-top:10px;gap:12px}.dc .bars{height:52px}.dc .tx{padding:8px 14px 10px}.dc h4{font-size:1.35rem}.dc .sh{margin:3px 0}.dc p{font-size:.85rem;line-height:1.35}}
+.dc:hover{transform:none}
+.dcs.in .dc{animation:dzoom 4.4s ease-in-out infinite}
+.dcs.in .dc:nth-child(2){animation-delay:2.2s}
+@keyframes dzoom{0%,50%,100%{transform:scale(1);z-index:1}25%{transform:scale(1.07);z-index:2}}
+@media (prefers-reduced-motion:reduce){.dcs.in .dc{animation:none}}
+/* ---- original arch shape, stacked ---- */
+.dcs{padding-top:12px;gap:12px}
+.dc{max-width:232px;border-radius:116px 116px 20px 20px}
+.dc .bars{height:108px}.dc .tx{padding:8px 12px 12px}.dc h4{font-size:1.5rem}.dc .sh{margin:4px 0;font-size:.68rem;letter-spacing:.14em}.dc p{font-size:.86rem;line-height:1.38}
+.dress.slide{padding:8px 0}
+.dress .wrap .sechead .lt{display:none}.dress .sechead h2{font-size:2.1rem}.dress .sechead p{font-size:1rem;line-height:1.3;margin-top:4px}
+@media (max-height:760px){.dcs{padding-top:8px;gap:8px}.dc{max-width:196px;border-radius:98px 98px 18px 18px}.dc .bars{height:104px}.dc h4{font-size:1.2rem}.dc .sh{font-size:.6rem;margin:2px 0}.dc p{font-size:.74rem;line-height:1.3}.dc .tx{padding:6px 10px 8px}.dress .sechead h2{font-size:1.7rem}.dress .sechead p{font-size:.86rem}}
+/* two lines of space between the outfit cards */
+.dcs{gap:36px}
+@media (max-height:760px){.dcs{gap:24px}}
 </style>
 </head>
 <body class="locked">
@@ -721,7 +745,6 @@ a,button{transition:background-color .25s,color .25s,border-color .25s,transform
     <div class="sechead"><h2 class="rv">What to wear</h2><p class="rv d1">Every function has its own colours. Come dressed for the occasion.</p></div>
   </div>
   <div class="dcs rv" id="dcs"></div>
-  <div class="dnav"><button type="button" id="dPrev" aria-label="Previous outfit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><span id="dDots"></span><button type="button" id="dNext" aria-label="Next outfit"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
 </section>
 
 <div id="moments"></div>
@@ -1144,20 +1167,6 @@ $$('.rc').forEach(el=>{const p=el.parentElement;p._rc=el;io.observe(p)});
 
 
 /* dress carousel: arrows, dots, mouse drag, gentle autoplay */
-(()=>{const box=$('#dcs'),cards=[...box.children],dots=$('#dDots');
-dots.innerHTML=cards.map(()=>'<i></i>').join('');const ds=[...dots.children];
-let idx=0,auto=true;
-const go=i=>{idx=(i+cards.length)%cards.length;const c=cards[idx];box.scrollTo({left:c.offsetLeft-(box.clientWidth-c.offsetWidth)/2,behavior:'smooth'})};
-const mark=()=>{const mid=box.scrollLeft+box.clientWidth/2;let b=0,bd=1e9;cards.forEach((c,i)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;b=i}});idx=b;ds.forEach((d,i)=>d.classList.toggle('on',i===b))};
-box.addEventListener('scroll',mark,{passive:true});mark();
-$('#dPrev').onclick=()=>{auto=false;go(idx-1)};$('#dNext').onclick=()=>{auto=false;go(idx+1)};
-let down=false,sx=0,sl=0,moved=0;
-box.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse')return;down=true;moved=0;sx=e.clientX;sl=box.scrollLeft;box.classList.add('drag');auto=false});
-addEventListener('pointermove',e=>{if(!down)return;moved=e.clientX-sx;box.scrollLeft=sl-moved});
-addEventListener('pointerup',()=>{if(!down)return;down=false;box.classList.remove('drag');go(idx)});
-box.addEventListener('touchstart',()=>auto=false,{passive:true});
-let vis=false;new IntersectionObserver(e=>vis=e[0].isIntersecting,{threshold:.6}).observe(box);
-setInterval(()=>{if(auto&&vis)go(idx+1)},3200);})();
 
 /* ---- interactions ---- */
 (()=>{const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
